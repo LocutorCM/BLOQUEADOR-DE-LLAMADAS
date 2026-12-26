@@ -65,6 +65,49 @@ object ShieldStore {
         writeSet(c, "allowed", s)
     }
     fun enabled(c: Context) = prefs(c).getBoolean("enabled", true)
+    fun protectBajaCalifornia(c: Context) = prefs(c).getBoolean("protect_baja_california", true)
+    fun setProtectBajaCalifornia(c: Context, value: Boolean) {
+        prefs(c).edit().putBoolean("protect_baja_california", value).apply()
+    }
+    fun protectGovernment(c: Context) = prefs(c).getBoolean("protect_government", true)
+    fun setProtectGovernment(c: Context, value: Boolean) {
+        prefs(c).edit().putBoolean("protect_government", value).apply()
+    }
+
+    // Ladas asignadas a localidades de Baja California. 653 se omite porque
+    // también cubre localidades de Sonora. La lada no demuestra la ubicación física
+    // actual del usuario debido a la portabilidad numérica.
+    private val bajaCaliforniaLadas = setOf("616", "646", "658", "661", "663", "664", "665", "686")
+
+    // Conmutadores oficiales publicados por el Gobierno de Baja California y C5.
+    // La lista puede ampliarse desde la lista blanca de la aplicación.
+    private val officialGovernmentNumbers = setOf(
+        "6865581000", "6646242000", "6461723000", "6651037500",
+        "6616149700", "6161652464",
+        "6865598000", "6865598090", "6646078900", "6646078912",
+        "6461723500", "6461723514", "6656549800", "6656549832",
+        "6616144900", "6616144906", "6865235400", "6865235404",
+        "6161661000"
+    )
+
+    private fun nationalNumber(raw: String): String {
+        val digits = normalize(raw)
+        return when {
+            digits.length == 13 && digits.startsWith("521") -> digits.drop(3)
+            digits.length == 12 && digits.startsWith("52") -> digits.drop(2)
+            else -> digits
+        }
+    }
+
+    private fun isBajaCaliforniaNumber(raw: String): Boolean {
+        val national = nationalNumber(raw)
+        return national.length == 10 && national.take(3) in bajaCaliforniaLadas
+    }
+
+    private fun isOfficialGovernmentNumber(raw: String): Boolean {
+        val national = nationalNumber(raw)
+        return national in officialGovernmentNumbers
+    }
     fun setEnabled(c: Context, v: Boolean) { prefs(c).edit().putBoolean("enabled", v).apply() }
     fun learning(c: Context) = prefs(c).getBoolean("learning", true)
     fun setLearning(c: Context, v: Boolean) { prefs(c).edit().putBoolean("learning", v).apply() }
@@ -91,7 +134,10 @@ object ShieldStore {
     }
     fun matchReason(c: Context, number: String): String? {
         if (number.isBlank()) return null
+        // Las excepciones protegidas se evalúan antes de cualquier regla de bloqueo.
         if (number in allowed(c)) return null
+        if (protectBajaCalifornia(c) && isBajaCaliforniaNumber(number)) return null
+        if (protectGovernment(c) && isOfficialGovernmentNumber(number)) return null
         if (number in blocked(c)) return "Número bloqueado manualmente"
         if (number in seeds(c)) return "Patrón que agregaste"
         if (autoSimilar(c)) {
