@@ -21,6 +21,30 @@ object ShieldStore {
         }
     }
     fun seeds(c: Context) = readSet(c, "seeds")
+    fun removeSeed(c: Context, raw: String) {
+        val n = normalize(raw)
+        if (n.isBlank()) return
+        val seeds = readSet(c, "seeds")
+        seeds.remove(n)
+        writeSet(c, "seeds", seeds)
+        val learned = readSet(c, "learned")
+        learned.remove(n)
+        writeSet(c, "learned", learned)
+        val observed = readSet(c, "observed")
+        observed.remove(n)
+        writeSet(c, "observed", observed)
+        val blocked = readSet(c, "blocked")
+        blocked.remove(n)
+        writeSet(c, "blocked", blocked)
+    }
+    fun clearSeeds(c: Context) {
+        prefs(c).edit()
+            .remove("seeds")
+            .remove("learned")
+            .remove("observed")
+            .remove("blocked")
+            .apply()
+    }
     fun addBlocked(c: Context, raw: String) {
         val n = normalize(raw)
         if (n.isNotBlank()) { val s = readSet(c, "blocked"); s.add(n); writeSet(c, "blocked", s) }
