@@ -2,6 +2,7 @@
     <application
         android:allowBackup="false"
         android:label="BC Call"
+        android:icon="@drawable/bc_call_icon"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true">
