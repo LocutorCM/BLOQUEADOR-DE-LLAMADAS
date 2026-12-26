@@ -130,19 +130,24 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, dp(10), 0, dp(12))
         }
-        val logo = TextView(this).apply {
-            text = "BC"
-            textSize = 27f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(primary, Color.rgb(124, 58, 237))).apply { cornerRadius = dp(22).toFloat() }
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.bc_call_icon)
+            contentDescription = "Logo BC Call"
+            scaleType = ImageView.ScaleType.FIT_CENTER
             elevation = dp(9).toFloat()
         }
-        header.addView(logo, LinearLayout.LayoutParams(dp(72), dp(72)))
-        header.addView(label("BC Call", 31f, ink, true).apply { gravity = Gravity.CENTER }, params(top = 12))
-        header.addView(label("Bloquea llamadas no deseadas", 14f, muted).apply { gravity = Gravity.CENTER }, params(top = 2))
+        header.addView(logo, LinearLayout.LayoutParams(dp(112), dp(112)))
+        val brandName = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        brandName.addView(label("BC", 31f, ink, true))
+        brandName.addView(label(" Call", 31f, ink, false))
+        header.addView(brandName, params(top = 12))
+        header.addView(label("CONECTA • HABLA • ACERCA", 12f, muted).apply {
+            gravity = Gravity.CENTER
+            letterSpacing = 0.22f
+        }, params(top = 5))
         content.addView(header)
 
         val protection = card("Protección")
