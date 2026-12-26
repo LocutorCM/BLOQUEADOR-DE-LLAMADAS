@@ -78,8 +78,45 @@ class MainActivity : Activity() {
         })
 
         section("PATRONES REGISTRADOS")
-        val seeds = ShieldStore.seeds(this)
-        content.addView(text(if (seeds.isEmpty()) "Todavía no has agregado patrones." else seeds.joinToString("\n"), 14f))
+        val seeds = ShieldStore.seeds(this).sorted()
+        if (seeds.isEmpty()) {
+            content.addView(text("Todavía no has agregado patrones.", 14f, Color.LTGRAY))
+        } else {
+            seeds.forEach { pattern ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, 4, 0, 4)
+                }
+                val value = text(pattern, 15f, Color.WHITE)
+                row.addView(value, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(button("Eliminar") {
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("Eliminar patrón")
+                        .setMessage("¿Quieres eliminar el patrón $pattern y sus datos de aprendizaje?")
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Eliminar") { _, _ ->
+                            ShieldStore.removeSeed(this, pattern)
+                            Toast.makeText(this, "Patrón eliminado", Toast.LENGTH_SHORT).show()
+                            render()
+                        }
+                        .show()
+                })
+                content.addView(row)
+            }
+            content.addView(button("Eliminar todos los patrones") {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("Eliminar todos los patrones")
+                    .setMessage("Se eliminarán todos los patrones manuales y aprendidos, además de los bloqueos manuales asociados. Esta acción no se puede deshacer.")
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Eliminar todo") { _, _ ->
+                        ShieldStore.clearSeeds(this)
+                        Toast.makeText(this, "Todos los patrones fueron eliminados", Toast.LENGTH_SHORT).show()
+                        render()
+                    }
+                    .show()
+            })
+        }
         section("ACTIVIDAD RECIENTE")
         val hist = ShieldStore.history(this)
         if (hist.length() == 0) content.addView(text("Todavía no hay llamadas registradas.", 14f, Color.LTGRAY))
