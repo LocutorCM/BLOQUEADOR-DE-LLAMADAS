@@ -43,6 +43,7 @@ object ShieldStore {
             .remove("learned")
             .remove("observed")
             .remove("blocked")
+            .remove("allowed")
             .apply()
     }
     fun addBlocked(c: Context, raw: String) {
@@ -58,6 +59,11 @@ object ShieldStore {
         if (n.isNotBlank()) { val s = readSet(c, "allowed"); s.add(n); writeSet(c, "allowed", s) }
     }
     fun allowed(c: Context) = readSet(c, "allowed")
+    fun removeAllowed(c: Context, raw: String) {
+        val s = readSet(c, "allowed")
+        s.remove(normalize(raw))
+        writeSet(c, "allowed", s)
+    }
     fun enabled(c: Context) = prefs(c).getBoolean("enabled", true)
     fun setEnabled(c: Context, v: Boolean) { prefs(c).edit().putBoolean("enabled", v).apply() }
     fun learning(c: Context) = prefs(c).getBoolean("learning", true)
