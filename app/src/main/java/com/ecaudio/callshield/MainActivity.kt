@@ -182,6 +182,18 @@ class MainActivity : Activity() {
         switchRow(protection, "Aprendizaje local", "Aprendizaje local de patrones", ShieldStore.learning(this)) {
             ShieldStore.setLearning(this, it)
         }
+        divider(protection)
+        switchRow(protection, "Proteger números de Baja California",
+            "Permitir llamadas con LADA 616, 646, 658, 661, 663, 664, 665 y 686, aunque coincidan con patrones bloqueados.",
+            ShieldStore.protectBajaCalifornia(this)) {
+            ShieldStore.setProtectBajaCalifornia(this@MainActivity, it)
+        }
+        divider(protection)
+        switchRow(protection, "Proteger números gubernamentales",
+            "Permitir conmutadores oficiales del Gobierno de Baja California y C5. Puedes agregar otros números federales a la lista blanca.",
+            ShieldStore.protectGovernment(this)) {
+            ShieldStore.setProtectGovernment(this@MainActivity, it)
+        }
 
         val add = card("Agregar número")
         phoneInput = EditText(this).apply {
