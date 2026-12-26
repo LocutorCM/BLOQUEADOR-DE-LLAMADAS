@@ -105,9 +105,7 @@ class MainActivity : Activity() {
         val toggle = Switch(this).apply {
             isChecked = checked
             thumbTintList = ColorStateList.valueOf(Color.WHITE)
-            trackTintList = ColorStateList.valueOf(if (checked) primary else Color.rgb(209, 213, 219))
             setOnCheckedChangeListener { button, value ->
-                button.trackTintList = ColorStateList.valueOf(if (value) primary else Color.rgb(209, 213, 219))
                 changed(value)
             }
         }
@@ -161,12 +159,10 @@ class MainActivity : Activity() {
         val protectionSwitch = Switch(this).apply {
             isChecked = ShieldStore.enabled(this@MainActivity)
             thumbTintList = ColorStateList.valueOf(Color.WHITE)
-            trackTintList = ColorStateList.valueOf(if (isChecked) primary else Color.rgb(209, 213, 219))
             setOnCheckedChangeListener { button, value ->
                 ShieldStore.setEnabled(this@MainActivity, value)
                 protectionStatus.text = if (value) "Protección activada" else "Protección desactivada"
                 protectionStatus.setTextColor(if (value) success else danger)
-                button.trackTintList = ColorStateList.valueOf(if (value) primary else Color.rgb(209, 213, 219))
             }
         }
         statusRow.addView(protectionSwitch)
@@ -194,7 +190,7 @@ class MainActivity : Activity() {
             setTextColor(ink)
             setHintTextColor(muted)
             inputType = InputType.TYPE_CLASS_PHONE
-            singleLine = true
+            isSingleLine = true
             background = rounded(Color.WHITE, 14, border)
             setPadding(dp(15), dp(13), dp(15), dp(13))
         }
